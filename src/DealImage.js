@@ -1,4 +1,5 @@
 import { applyMosaic } from './filters/mosaic.js';
+import { applyBlur } from './filters/blur.js';
 import { drawFrame } from './filters/frame.js';
 import { loadImage } from './loadImage.js';
 import { assertRegions, getFileName } from './utils.js';
@@ -36,8 +37,14 @@ export default class DealImage {
    * 绘制图片并应用马赛克/线框，结果同时输出到目标 canvas。
    * @returns {Promise<{dataURL: string, fileName: string}>}
    */
-  async draw({ type = 'image/png', quality, mosaic, frame, callback } = {}) {
+  async draw({ type = 'image/png', quality, mosaic, blur, frame, callback } = {}) {
     if (mosaic) assertRegions(mosaic.position, 'mosaic.position');
+    if (blur) {
+      assertRegions(blur.position, 'blur.position');
+      if (blur.radius !== undefined && (!Number.isInteger(blur.radius) || blur.radius <= 0)) {
+        throw new TypeError('blur.radius 必须是正整数');
+      }
+    }
     if (frame) assertRegions(frame.position, 'frame.position');
 
     const { mosaicSize, ctx, _ctx, fileName } = this.opt;
@@ -51,6 +58,7 @@ export default class DealImage {
     _ctx.drawImage(img, 0, 0);
     this.imageData = _ctx.getImageData(0, 0, width, height).data;
 
+    if (blur) applyBlur(_ctx, this.imageData, width, height, blur.position, blur.radius);
     if (mosaic) applyMosaic(_ctx, this.imageData, width, height, mosaic.position, mosaicSize);
     if (frame) drawFrame(_ctx, frame.position, frame);
 

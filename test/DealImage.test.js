@@ -13,6 +13,8 @@ function fakeContext() {
     getImageData: vi.fn((x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })),
     fillRect: vi.fn(),
     strokeRect: vi.fn(),
+    createImageData: vi.fn((w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) })),
+    putImageData: vi.fn(),
     save: vi.fn(),
     restore: vi.fn(),
   };
@@ -71,6 +73,26 @@ describe('DealImage#draw', () => {
     loadImage.mockClear();
     const image = new DealImage({ target: '#canvas', image: 'a.png' });
     await expect(image.draw({ mosaic: { position: [] } })).rejects.toThrow(TypeError);
+    expect(loadImage).not.toHaveBeenCalled();
+  });
+
+  it('applies gaussian blur to the given regions', async () => {
+    const image = new DealImage({ target: '#canvas', image: 'a.png' });
+    await image.draw({ blur: { position: [{ start: [0, 0], end: [3, 1] }], radius: 2 } });
+    expect(image.opt._ctx.putImageData).toHaveBeenCalledTimes(1);
+    const [imageData, x, y] = image.opt._ctx.putImageData.mock.calls[0];
+    expect([x, y]).toEqual([0, 0]);
+    expect(imageData.width).toBe(4);
+    expect(imageData.height).toBe(2);
+  });
+
+  it('rejects invalid blur options before loading the image', async () => {
+    loadImage.mockClear();
+    const image = new DealImage({ target: '#canvas', image: 'a.png' });
+    await expect(image.draw({ blur: { position: [] } })).rejects.toThrow(TypeError);
+    await expect(
+      image.draw({ blur: { position: [{ start: [0, 0], end: [1, 1] }], radius: 0 } }),
+    ).rejects.toThrow(TypeError);
     expect(loadImage).not.toHaveBeenCalled();
   });
 });

@@ -20,6 +20,8 @@ export interface DrawOptions {
   /** image/jpeg、image/webp 的压缩质量（0-1） */
   quality?: number;
   mosaic?: { position: Region[] };
+  /** 高斯模糊：position 为区域，radius 为模糊半径（像素，正整数），默认 8 */
+  blur?: { position: Region[]; radius?: number };
   frame?: { position: Region[]; color?: string; lineWidth?: number };
   callback?: (dataURL: string, fileName: string) => void;
 }

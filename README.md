@@ -43,6 +43,12 @@ inputEle.addEventListener('change', async function () {
         { start: [200, 200], end: [300, 300] },
       ],
     },
+    blur: {
+      position: [
+        { start: [350, 50], end: [450, 150] },
+      ],
+      radius: 8,  // 模糊半径，默认 8，越大越模糊
+    },
     frame: {
       position: [
         { start: [50, 50], end: [150, 150] },
@@ -84,6 +90,8 @@ inputEle.addEventListener('change', async function () {
 | `type` | `string` | 导出 MIME 类型，默认 `image/png` |
 | `quality` | `number` | `image/jpeg`/`image/webp` 的压缩质量（0-1） |
 | `mosaic.position` | `Region[]` | 打码区域，`{ start: [x, y], end: [x, y] }`，包含 end 点，超出图片的部分会被裁剪 |
+| `blur.position` | `Region[]` | 高斯模糊区域，格式同上 |
+| `blur.radius` | `number` | 模糊半径（像素，正整数），默认 `8`，越大越模糊 |
 | `frame.position` | `Region[]` | 线框区域 |
 | `frame.color` | `string` | 线框颜色，默认 `#000` |
 | `frame.lineWidth` | `number` | 线框宽度，默认 `1` |
@@ -107,6 +115,7 @@ src/
   DealImage.js      主类：参数校验、绘制流程、导出
   loadImage.js      图片加载（URL / File），返回 Promise
   filters/mosaic.js 马赛克
+  filters/blur.js   高斯模糊（可分离高斯卷积）
   filters/frame.js  线框
   utils.js          区域校验、坐标裁剪、文件名解析
 types/index.d.ts    TypeScript 类型声明
